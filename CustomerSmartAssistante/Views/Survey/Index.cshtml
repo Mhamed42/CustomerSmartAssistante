@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "استبيان تحديد أفضل منتج بنكي";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-body text-center p-5">
+                    <h1 class="display-5 mb-4">🏦 استبيان بنك مصر</h1>
+                    <p class="lead mb-4">اكتشف المنتج البنكي الأنسب لك</p>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <strong>معلومة:</strong> سنطرح عليك 15 سؤال بسيط لتحديد أفضل منتج بنكي يناسب احتياجاتك.
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted">⏱️ الوقت المتوقع: حوالي 5 دقائق</p>
+                    </div>
+
+                    <a href="@Url.Action("Question", "Survey", new { id = 1 })" 
+                       class="btn btn-primary btn-lg">
+                        ابدأ الآن
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

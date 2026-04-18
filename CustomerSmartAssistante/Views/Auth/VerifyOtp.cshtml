@@ -1,0 +1,57 @@
+@using CustomerSmartAssistante.Models.User
+@model VerifyOtpViewModel
+
+@{
+    ViewData["Title"] = "Verify OTP";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>@ViewData["Title"]</h2>
+        <hr />
+
+        <div class="alert alert-info" role="alert">
+            <p>We've sent a 6-digit OTP to <strong>@Model.PhoneNumber</strong></p>
+            <p class="mb-0">OTP will expire in <strong>3 minutes</strong></p>
+        </div>
+
+        <form asp-action="VerifyOtp" asp-controller="Auth" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="OtpCode" class="form-label">Enter 6-Digit OTP</label>
+                <input asp-for="OtpCode" 
+                       class="form-control form-control-lg text-center" 
+                       placeholder="000000" 
+                       maxlength="6"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}" />
+                <span asp-validation-for="OtpCode" class="text-danger"></span>
+            </div>
+
+            <input type="hidden" asp-for="PhoneNumber" />
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">Verify OTP</button>
+                <a asp-action="Register" asp-controller="Auth" class="btn btn-secondary">Back to Register</a>
+            </div>
+
+            <div class="mt-3 text-center">
+                <p class="text-muted">Didn't receive the OTP?</p>
+                <a asp-action="Register" asp-controller="Auth" class="text-decoration-none">Try again with a different phone number</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Auto-format OTP input to accept only numbers
+        document.getElementById("OtpCode").addEventListener("input", function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+}

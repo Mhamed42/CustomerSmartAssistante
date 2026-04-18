@@ -1,0 +1,74 @@
+﻿@using CustomerSmartAssistante.Models.Survey
+@model List<ProductScore>
+
+@{
+    ViewData["Title"] = "نتائج الاستبيان";
+    var result = ViewData["Result"] as SurveyResult;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">✅ تم إكمال الاستبيان</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-success" role="alert">
+                        <h5>🎯 المنتج الموصى به:</h5>
+                        <h3 class="mt-3">
+                            @if (result?.RecommendedProduct != null)
+                            {
+                                <span class="badge bg-success p-3">
+                                    @result.RecommendedProduct.Code - @result.RecommendedProduct.NameArabic
+                                </span>
+                            }
+                        </h3>
+                    </div>
+
+                    <h5 class="mt-5 mb-4">📊 ترتيب المنتجات حسب الملاءمة:</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>كود المنتج</th>
+                                    <th>اسم المنتج</th>
+                                    <th class="text-center">النقاط</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var score in Model.Where(s => s.TotalScore > 0))
+                                {
+                                    <tr class="@(score.Rank == 1 ? "table-success" : "")">
+                                        <td>
+                                            <span class="badge bg-primary">@score.Rank</span>
+                                        </td>
+                                        <td><strong>@score.Product?.Code</strong></td>
+                                        <td>@score.Product?.NameArabic</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info">@score.TotalScore</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-5">
+                        <p class="text-muted text-center">
+                            اكتمل الاستبيان في: @result?.CompletedAt.ToString("dd/MM/yyyy HH:mm:ss")
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">
+                            العودة للرئيسية
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

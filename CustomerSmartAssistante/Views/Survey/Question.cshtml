@@ -1,0 +1,138 @@
+﻿@using CustomerSmartAssistante.Models.Survey
+@model Question
+
+@{
+    ViewData["Title"] = $"السؤال {Model.QuestionNumber} - الاستبيان";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>السؤال @Model.QuestionNumber من 15</span>
+                            <span class="badge bg-primary">@((Model.QuestionNumber * 100 / 15).ToString())%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: @((Model.QuestionNumber * 100 / 15).ToString())%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question -->
+                    <h4 class="mb-4">
+                        @Model.TextArabic
+                        @if (Model.IsImportant)
+                        {
+                            <span class="badge bg-danger ms-2">⭐ مهم</span>
+                        }
+                    </h4>
+
+                    <!-- Options -->
+                    <form id="answerForm" method="post" asp-action="SubmitAnswer" asp-controller="Survey">
+                        <input type="hidden" name="questionId" value="@Model.Id" />
+                        
+                        @foreach (var option in Model.Options?.OrderBy(o => o.DisplayOrder).ToList() ?? new List<SurveyOption>())
+                        {
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" 
+                                           name="optionId" value="@option.Id" 
+                                           id="option_@option.Id" required />
+                                    <label class="form-check-label" for="option_@option.Id">
+                                        @option.TextArabic
+                                    </label>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-primary btn-lg" id="nextBtn" onclick="submitAnswer()">
+                                التالي →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-label {
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+    
+    .form-check-input:checked + .form-check-label {
+        background-color: #e7f3ff;
+    }
+</style>
+
+<script>
+    function submitAnswer() {
+        // Get selected option
+        const optionId = document.querySelector('input[name="optionId"]:checked')?.value;
+        const questionId = document.querySelector('input[name="questionId"]').value;
+        const nextBtn = document.getElementById('nextBtn');
+
+        if (!optionId) {
+            alert('يرجى اختيار إجابة');
+            return;
+        }
+
+        // Disable button to prevent double click
+        nextBtn.disabled = true;
+        nextBtn.innerHTML = 'جاري التحميل...';
+
+        // Send AJAX request
+        fetch('/Survey/SubmitAnswer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({
+                questionId: parseInt(questionId),
+                optionId: parseInt(optionId)
+            })
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error('Network response was not ok');
+            }
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            
+            if (data && data.nextQuestionId) {
+                // Load next question
+                console.log('Loading next question:', data.nextQuestionId);
+                window.location.href = `/Survey/Question/${data.nextQuestionId}`;
+            } else if (data && data.redirectUrl) {
+                // Redirect to results
+                console.log('Redirecting to results');
+                window.location.href = data.redirectUrl;
+            } else {
+                console.error('Unexpected response format:', data);
+                alert('حدث خطأ غير متوقع');
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = 'التالي →';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء حفظ الإجابة');
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = 'التالي →';
+        });
+    }
+</script>
